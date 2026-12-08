@@ -1,0 +1,3 @@
+# Cache foto Cookpad lokal (dibuat otomatis oleh photo.php)
+assets/cache/*
+!assets/cache/.gitkeep
