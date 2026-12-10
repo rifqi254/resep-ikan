@@ -17,9 +17,9 @@ declare(strict_types=1);
  *   ikan:teksLangkah, ikan:urutanLangkah, ikan:namaIkan
  */
 
-const FUSEKI_ENDPOINT = 'http://localhost:3030/resep_ikan/sparql';
-const PREFIX_IKAN     = 'https://example.org/resep-ikan#';
-const PREFIX_RDFS     = 'http://www.w3.org/2000/01/rdf-schema#';
+define('FUSEKI_ENDPOINT', getenv('FUSEKI_ENDPOINT') ?: 'http://localhost:3030/resep_ikan/sparql');
+const PREFIX_IKAN = 'https://example.org/resep-ikan#';
+const PREFIX_RDFS = 'http://www.w3.org/2000/01/rdf-schema#';
 
 /**
  * Menjalankan query SPARQL ke Fuseki melalui cURL.

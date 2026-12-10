@@ -1,0 +1,16 @@
+services:
+  ikano:
+    build: .
+    container_name: ikano-semantic-web
+    ports:
+      - "8080:80"
+    environment:
+      - PORT=80
+      - FUSEKI_ENDPOINT=http://127.0.0.1:3030/resep_ikan/sparql
+      - JVM_ARGS=-Xmx256m
+    volumes:
+      - photo_cache:/var/www/html/assets/cache
+    restart: unless-stopped
+
+volumes:
+  photo_cache:

@@ -900,7 +900,11 @@ if (empty($heroSlides)) {
             <h2 class="footer-big-title">Lapar <em>sekarang?</em></h2>
             <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
                 <a href="#katalog" class="btn-pill">Jelajahi Katalog</a>
-                <a href="http://localhost:3030" target="_blank" rel="noopener" class="btn-pill outline" style="border-color:var(--cream); color:var(--cream);">Buka Fuseki UI ↗</a>
+                <?php if (in_array($_SERVER['HTTP_HOST'] ?? '', ['localhost', '127.0.0.1'], true) || str_starts_with((string) ($_SERVER['HTTP_HOST'] ?? ''), 'localhost:')): ?>
+                    <a href="http://localhost:3030" target="_blank" rel="noopener" class="btn-pill outline" style="border-color:var(--cream); color:var(--cream);">Buka Fuseki UI ↗</a>
+                <?php else: ?>
+                    <a href="#playground" class="btn-pill outline" style="border-color:var(--cream); color:var(--cream);">Buka SPARQL Playground ↑</a>
+                <?php endif; ?>
             </div>
             <p class="footer-note">
                 Ontologi: &lt;https://example.org/resep-ikan#&gt; • Endpoint: <?= htmlspecialchars(FUSEKI_ENDPOINT) ?>

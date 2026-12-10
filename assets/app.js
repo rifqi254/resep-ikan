@@ -161,6 +161,81 @@
   }
 
   /* ========================================================================
+     1B. SCROLL-LINKED PLATE / BOWL ROTATION (Muter Halus Saat Scroll ke Bawah)
+     ======================================================================== */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let targetScrollY = window.scrollY || 0;
+    let smoothScrollY = targetScrollY;
+    let rotRafId = null;
+
+    const heroPlateCircles = Array.from(document.querySelectorAll('.carousel-slide .dish-circle'));
+    const promisePeekPlate = document.querySelector('.promise-peek-plate');
+    const bentoPlate = document.querySelector('.bento-plate-center .dish-circle');
+    const orbitPlates = Array.from(document.querySelectorAll('.orbit-plate'));
+    const cornerPlates = Array.from(document.querySelectorAll('.corner-plate'));
+
+    const updateBowlRotations = () => {
+      const diff = targetScrollY - smoothScrollY;
+      smoothScrollY += diff * 0.14;
+
+      // 1. Mangkok Hero berputar nyata saat mulai scroll ke menu bawah
+      heroPlateCircles.forEach((circle) => {
+        const slide = circle.closest('.carousel-slide');
+        const isCenter = slide?.dataset.pos === 'center';
+        const deg = isCenter ? smoothScrollY * 0.28 : -(smoothScrollY * 0.2);
+        circle.style.setProperty('--scroll-rot', `${deg.toFixed(2)}deg`);
+      });
+
+      // 2. Piring mengintip Section 01 & Bento Collage
+      if (promisePeekPlate) {
+        promisePeekPlate.style.setProperty('--scroll-rot', `${(smoothScrollY * 0.16).toFixed(2)}deg`);
+      }
+      if (bentoPlate) {
+        bentoPlate.style.setProperty('--scroll-rot', `${(-smoothScrollY * 0.12).toFixed(2)}deg`);
+      }
+
+      // 3. Mangkok kartu katalog (putar halus mengikuti posisi di viewport)
+      const vh = window.innerHeight || 800;
+      document.querySelectorAll('.menu-plate-box .dish-circle').forEach((plate, idx) => {
+        const rect = plate.getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > vh + 120) return;
+        const progress = (vh - rect.top) / (vh + rect.height);
+        const dir = idx % 2 === 0 ? 1 : -1;
+        const deg = (progress - 0.5) * 95 * dir;
+        plate.style.setProperty('--scroll-rot', `${deg.toFixed(2)}deg`);
+      });
+
+      // 4. Piring meja hijau (Section 03) & 4 piring sudut Footer CTA
+      orbitPlates.forEach((plate, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        plate.style.setProperty('--scroll-rot', `${(smoothScrollY * 0.11 * dir).toFixed(2)}deg`);
+      });
+      cornerPlates.forEach((plate, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        plate.style.setProperty('--scroll-rot', `${(smoothScrollY * 0.14 * dir).toFixed(2)}deg`);
+      });
+
+      if (Math.abs(targetScrollY - smoothScrollY) > 0.3) {
+        rotRafId = requestAnimationFrame(updateBowlRotations);
+      } else {
+        smoothScrollY = targetScrollY;
+        rotRafId = null;
+      }
+    };
+
+    const scheduleBowlRotation = () => {
+      targetScrollY = window.scrollY || 0;
+      if (!rotRafId) {
+        rotRafId = requestAnimationFrame(updateBowlRotations);
+      }
+    };
+
+    window.addEventListener('scroll', scheduleBowlRotation, { passive: true });
+    window.addEventListener('resize', scheduleBowlRotation, { passive: true });
+    scheduleBowlRotation();
+  }
+
+  /* ========================================================================
      2. SCROLL REVEAL & ANIMATED COUNT-UP METRICS (Section 01)
      ======================================================================== */
   let revealObserver = null;

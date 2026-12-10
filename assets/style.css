@@ -94,6 +94,8 @@ body {
   display: block;
   background: var(--cream-bright);
   box-shadow: 0 22px 44px rgba(13, 32, 19, 0.28), 0 4px 12px rgba(13, 32, 19, 0.16);
+  rotate: var(--scroll-rot, 0deg);
+  will-change: transform, rotate;
 }
 
 .dish-circle img {

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: ikano-resep-ikan
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: FUSEKI_ENDPOINT
+        value: http://127.0.0.1:3030/resep_ikan/sparql
+      - key: JVM_ARGS
+        value: -Xmx256m
