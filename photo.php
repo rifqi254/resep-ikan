@@ -63,6 +63,9 @@ curl_setopt($ch, CURLOPT_MAXREDIRS, 3);
 curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 4);
 curl_setopt($ch, CURLOPT_TIMEOUT, 9);
 curl_setopt($ch, CURLOPT_ENCODING, '');
+if (is_file('C:/laragon/etc/ssl/cacert.pem')) {
+    curl_setopt($ch, CURLOPT_CAINFO, 'C:/laragon/etc/ssl/cacert.pem');
+}
 curl_setopt($ch, CURLOPT_HTTPHEADER, [
     'Accept: text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
     'Accept-Language: id-ID,id;q=0.9,en;q=0.8',
@@ -93,6 +96,8 @@ if (str_starts_with($photoUrl, 'https://img-global.cpcdn.com/recipes/')) {
     redirectToImage($squareUrl);
 }
 
-// Simpan marker fallback agar tidak berulang-ulang request resep tanpa foto
-@file_put_contents($cacheFile, 'FALLBACK', LOCK_EX);
+// Hanya simpan marker FALLBACK jika server benar-benar menjawab (200 tanpa foto / 404), bukan saat SSL/network error
+if ($httpCode === 200 || $httpCode === 404 || $httpCode === 410) {
+    @file_put_contents($cacheFile, 'FALLBACK', LOCK_EX);
+}
 redirectToImage($fallbackUrl, 3600);

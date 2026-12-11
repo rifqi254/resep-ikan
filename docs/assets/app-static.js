@@ -295,7 +295,7 @@
     const ikanCurie = ikanUri ? (JENIS_BY_URI.get(ikanUri)?.curie || '') : '';
     const kw = bahan.trim().toLowerCase();
 
-    let results = [];
+    let allMatches = [];
     for (const r of KB.resep) {
       if (ikanCurie && !r.i.includes(ikanCurie)) continue;
       let matchedBahan = null;
@@ -303,10 +303,10 @@
         matchedBahan = r.b.find((txt) => txt.toLowerCase().includes(kw)) || null;
         if (!matchedBahan) continue;
       }
-      results.push({ r, matchedBahan });
-      if (!kw && !ikanCurie && results.length >= 12) break;
-      if ((kw || ikanCurie) && results.length >= 36) break;
+      allMatches.push({ r, matchedBahan });
     }
+    const pageLimit = (!kw && !ikanCurie) ? 12 : 15;
+    const results = allMatches.slice(0, pageLimit);
 
     const elapsed = Math.max(1, Math.round(performance.now() - t0));
 
