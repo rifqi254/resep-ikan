@@ -80,19 +80,23 @@ switch ($action) {
         $bahan   = trim((string) ($_GET['bahan'] ?? ''));
 
         if ($bahan !== '') {
-            $query = buildQueryCariBahan($bahan, $ikanUri, 36);
+            $query = buildQueryCariBahan($bahan, $ikanUri, 60);
             $mode  = 'bahan';
+            $cap   = 24;
         } elseif ($ikanUri !== '') {
-            $query = buildQueryKatalog($ikanUri, 36);
+            $query = buildQueryKatalog($ikanUri, 60);
             $mode  = 'jenis_ikan';
+            $cap   = 24;
         } else {
-            $query = buildQueryKatalog('', 12);
+            $query = buildQueryKatalog('', 30);
             $mode  = 'populer';
+            $cap   = 12;
         }
 
-        $res   = runSparqlQuery($query);
-        $items = [];
-        foreach ($res['bindings'] as $row) {
+        $res      = runSparqlQuery($query);
+        $bindings = $res['ok'] ? deduplicateBindingsByTitle($res['bindings'], $cap) : [];
+        $items    = [];
+        foreach ($bindings as $row) {
             $uri      = $row['resep']['value'] ?? '';
             $namaIkan = trim((string) ($row['namaIkan']['value'] ?? ''));
             $items[]  = [

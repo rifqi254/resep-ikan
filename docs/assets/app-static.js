@@ -53,6 +53,35 @@
       .replace(/'/g, '&#39;');
   }
 
+  function normalizeTitle(title) {
+    return String(title ?? '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function deduplicateRecipes(list) {
+    const map = new Map();
+    for (const item of list) {
+      const r = item.r || item;
+      const key = normalizeTitle(r.j) || String(r.id);
+      if (!map.has(key)) {
+        map.set(key, item);
+      } else {
+        // Jika entri pertama belum punya foto asli tapi duplikatnya punya foto asli, tukar!
+        const prev = map.get(key);
+        const prevR = prev.r || prev;
+        const prevHasImg = Boolean(prevR.img && prevR.img.startsWith('https://img-global.cpcdn.com/'));
+        const curHasImg = Boolean(r.img && r.img.startsWith('https://img-global.cpcdn.com/'));
+        if (!prevHasImg && curHasImg) {
+          map.set(key, item);
+        }
+      }
+    }
+    return Array.from(map.values());
+  }
+
   async function ensureDetails() {
     if (DETAILS) return DETAILS;
     if (!DETAILS_PROMISE) {
@@ -295,7 +324,7 @@
     const ikanCurie = ikanUri ? (JENIS_BY_URI.get(ikanUri)?.curie || '') : '';
     const kw = bahan.trim().toLowerCase();
 
-    let allMatches = [];
+    let rawMatches = [];
     for (const r of KB.resep) {
       if (ikanCurie && !r.i.includes(ikanCurie)) continue;
       let matchedBahan = null;
@@ -303,9 +332,10 @@
         matchedBahan = r.b.find((txt) => txt.toLowerCase().includes(kw)) || null;
         if (!matchedBahan) continue;
       }
-      allMatches.push({ r, matchedBahan });
+      rawMatches.push({ r, matchedBahan });
     }
-    const pageLimit = (!kw && !ikanCurie) ? 12 : 15;
+    const allMatches = deduplicateRecipes(rawMatches);
+    const pageLimit = (!kw && !ikanCurie) ? 12 : 24;
     const results = allMatches.slice(0, pageLimit);
 
     const elapsed = Math.max(1, Math.round(performance.now() - t0));
@@ -557,8 +587,8 @@
         cta.dataset.ikanUri = j.uri;
         cta.textContent = `Lihat ${j.count.toLocaleString('id-ID')} Resep ${j.nama} →`;
       }
-      // Ambil hingga 3 foto asli resep dari kategori ini untuk piring di meja hijau
-      const topFishRecipes = KB.resep.filter((r) => r.i.includes(j.curie)).slice(0, 3);
+      // Ambil hingga 3 foto asli resep unik dari kategori ini untuk piring di meja hijau
+      const topFishRecipes = deduplicateRecipes(KB.resep.filter((r) => r.i.includes(j.curie))).slice(0, 3);
       imgs.forEach((imgEl, k) => {
         if (!imgEl) return;
         const r = topFishRecipes[k];
@@ -868,8 +898,8 @@
           KB.jenis.slice(0, 20).map((j) => `<option value="${escapeHtml(j.uri)}">Uji: ${escapeHtml(j.nama)}</option>`).join('');
       }
 
-      // Init semua modul interaktif
-      initHero(KB.resep.slice(0, 5));
+      // Init semua modul interaktif (Hero pakai Top 5 unik dengan foto asli)
+      initHero(deduplicateRecipes(KB.resep).slice(0, 5));
       runCatalog('', '', false);
       initStepGlider();
       initSetTheTable(KB.jenis);

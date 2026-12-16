@@ -88,16 +88,19 @@ if ($totalResepAll === 0 && !empty($statistikIkan)) {
     }
 }
 
-// Query 2 / Query 3: Katalog Resep (Default 12 kartu rapi 4x3, atau 36 saat filter)
+// Query 2 / Query 3: Katalog Resep (fetch ekstra lalu deduplikasi nama menu unik)
 if ($keywordBahan !== '') {
-    $queryKatalog = buildQueryCariBahan($keywordBahan, $selectedIkan, 36);
+    $queryKatalog = buildQueryCariBahan($keywordBahan, $selectedIkan, 60);
+    $catalogCap   = 24;
 } elseif ($selectedIkan !== '') {
-    $queryKatalog = buildQueryKatalog($selectedIkan, 36);
+    $queryKatalog = buildQueryKatalog($selectedIkan, 60);
+    $catalogCap   = 24;
 } else {
-    $queryKatalog = buildQueryKatalog('', 12);
+    $queryKatalog = buildQueryKatalog('', 30);
+    $catalogCap   = 12;
 }
 $resKatalog  = $fusekiOnline ? runSparqlQuery($queryKatalog) : ['ok' => false, 'bindings' => [], 'elapsed_ms' => 0, 'error' => $resStatistik['error']];
-$daftarResep = $resKatalog['bindings'];
+$daftarResep = $resKatalog['ok'] ? deduplicateBindingsByTitle($resKatalog['bindings'], $catalogCap) : [];
 
 // Query 5A: Pengujian Inferensi / Inverse Property (8 struk = 2 baris x 4 kolom)
 $queryInferensi = buildQueryInferensi('', 8, 'digunakanDalamResep');

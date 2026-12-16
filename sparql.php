@@ -503,3 +503,40 @@ function toCurie(string $uri): string
     }
     return $uri;
 }
+
+/**
+ * Normalisasi judul resep untuk deteksi duplikat (case-insensitive, abaikan tanda baca/emoji/spasi ganda).
+ */
+function normalizeRecipeTitle(string $title): string
+{
+    $t = mb_strtolower($title, 'UTF-8');
+    $t = (string) preg_replace('/[^\p{L}\p{N}\s]+/u', ' ', $t);
+    $t = trim((string) preg_replace('/\s+/u', ' ', $t));
+    return $t;
+}
+
+/**
+ * Menyaring hasil SPARQL katalog agar tidak ada nama menu duplikat yang tampil berulang.
+ * Mempertahankan resep dengan popularitas (jumlahSuka) tertinggi untuk tiap nama menu unik.
+ */
+function deduplicateBindingsByTitle(array $bindings, int $limit = 15): array
+{
+    $seen   = [];
+    $unique = [];
+    foreach ($bindings as $row) {
+        $judul = (string) ($row['judul']['value'] ?? '');
+        $key   = normalizeRecipeTitle($judul);
+        if ($key === '') {
+            $key = (string) ($row['resep']['value'] ?? count($unique));
+        }
+        if (isset($seen[$key])) {
+            continue;
+        }
+        $seen[$key] = true;
+        $unique[]   = $row;
+        if (count($unique) >= $limit) {
+            break;
+        }
+    }
+    return $unique;
+}

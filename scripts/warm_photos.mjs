@@ -53,7 +53,7 @@ if (warmAll) {
   for (const r of allRecipes) orderedIds.add(String(r.id));
 }
 
-// Filter out already cached valid cpcdn URLs
+// Filter out already cached (valid cpcdn URL OR confirmed 404/no-img FALLBACK)
 const queue = [];
 for (const id of orderedIds) {
   const r = byId.get(id);
@@ -63,6 +63,9 @@ for (const id of orderedIds) {
     const val = fs.readFileSync(cf, 'utf8').trim();
     if (val.startsWith('https://img-global.cpcdn.com/recipes/')) {
       r.img = val;
+      continue;
+    }
+    if (val === 'FALLBACK') {
       continue;
     }
   }
@@ -124,24 +127,24 @@ async function fetchOne({ r, cf }) {
   }
 }
 
-const CONCURRENCY = 10;
+const CONCURRENCY = 14;
 for (let i = 0; i < queue.length; i += CONCURRENCY) {
   const batch = queue.slice(i, i + CONCURRENCY);
   const outcomes = await Promise.all(batch.map(fetchOne));
   const batchNum = Math.floor(i / CONCURRENCY) + 1;
   const totalBatches = Math.ceil(queue.length / CONCURRENCY);
-  if (batchNum % 5 === 0 || batchNum === totalBatches) {
+  if (batchNum % 10 === 0 || batchNum === totalBatches) {
     console.log(`Batch ${batchNum}/${totalBatches} -> ok=${ok}, noImg/404=${noImg}, rate429=${rateLimited}, err=${errors}`);
   }
   if (outcomes.filter((x) => x === 'rate').length >= 4) {
     console.log('Rate limit detected, pausing 4s...');
     await new Promise((res) => setTimeout(res, 4000));
-    if (rateLimited >= 20) {
+    if (rateLimited >= 25) {
       console.log('Stopping early to respect Cookpad rate limits.');
       break;
     }
   } else {
-    await new Promise((res) => setTimeout(res, 150));
+    await new Promise((res) => setTimeout(res, 120));
   }
 }
 
