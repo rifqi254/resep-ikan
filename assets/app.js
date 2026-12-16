@@ -80,7 +80,7 @@
     }
     if (heroFilterBtn) {
       heroFilterBtn.dataset.ikanUri = activeSlide.dataset.ikanUri || '';
-      heroFilterBtn.textContent = `Filter ${activeSlide.dataset.fish || 'Ikan'} →`;
+      heroFilterBtn.textContent = `Menu ${activeSlide.dataset.fish || 'Ikan'} →`;
     }
 
     heroSlides.forEach((slide, i) => {
@@ -367,7 +367,7 @@
 
     tablePills.forEach((p, i) => p.classList.toggle('active', i === selectedTableIdx));
     if (tableBigNum) tableBigNum.textContent = count.toLocaleString('id-ID');
-    if (tableBigMeta) tableBigMeta.textContent = `${curie} • COUNT(?resep) via GROUP BY`;
+    if (tableBigMeta) tableBigMeta.textContent = `Koleksi olahan Ikan ${name} paling diminati`;
     if (tableCenterFish) tableCenterFish.textContent = name;
     if (tableCenterCount) tableCenterCount.textContent = count.toLocaleString('id-ID');
     if (tableNavTitle) tableNavTitle.textContent = name;
@@ -446,7 +446,7 @@
       const imgSrc = buildRecipePhotoUrl(item, idx);
       const isReal = item.urlPath && item.urlPath.startsWith('/id/resep/');
       const matchedHtml = item.namaBahan
-        ? `<div class="matched-bahan-pill"><small>Cocok di ikan:teksBahan</small>${escapeHtml(item.namaBahan)}</div>`
+        ? `<div class="matched-bahan-pill"><small>Mengandung bahan</small>${escapeHtml(item.namaBahan)}</div>`
         : '';
 
       return `
@@ -459,8 +459,7 @@
             </div>
             <div style="margin-top: 0.75rem;">
               <div class="menu-meta-line">
-                <span class="menu-fish-tag">● ${escapeHtml(item.namaIkan || 'Ikan')}</span>
-                <span class="mono">${escapeHtml(item.curie || '')}</span>
+                <span class="menu-fish-tag">● Ikan ${escapeHtml(item.namaIkan || 'Pilihan')}</span>
               </div>
               <h3 class="menu-title">${escapeHtml(item.judul)}</h3>
               ${matchedHtml}
@@ -470,7 +469,7 @@
             <button type="button" class="btn-menu-steps js-open-detail"
               data-resep-uri="${escapeHtml(item.uri)}"
               data-judul="${escapeHtml(item.judul)}">
-              Lihat Langkah
+              Lihat Resep
             </button>
             <span class="menu-likes"><span>♥</span> ${Number(item.suka || 0).toLocaleString('id-ID')} suka</span>
           </div>
@@ -509,13 +508,13 @@
         if (catalogStatus) {
           const fishLabel = selectJenisIkan?.selectedOptions?.[0]?.textContent?.replace(/\s*\(\d+.*$/, '') || '';
           if (bahan && ikanUri) {
-            catalogStatus.innerHTML = `Menampilkan <strong>${data.count} resep</strong> ikan <strong>${escapeHtml(fishLabel)}</strong> mengandung <strong>"${escapeHtml(bahan)}"</strong> (FILTER + CONTAINS)`;
+            catalogStatus.innerHTML = `Menampilkan <strong>${data.count} menu ${escapeHtml(fishLabel)}</strong> dengan bahan <strong>"${escapeHtml(bahan)}"</strong>`;
           } else if (bahan) {
-            catalogStatus.innerHTML = `Menampilkan <strong>${data.count} resep</strong> dengan bahan mengandung <strong>"${escapeHtml(bahan)}"</strong> (Query 3 • FILTER + CONTAINS)`;
+            catalogStatus.innerHTML = `Menampilkan <strong>${data.count} resep ikan</strong> dengan bahan <strong>"${escapeHtml(bahan)}"</strong>`;
           } else if (ikanUri) {
-            catalogStatus.innerHTML = `Menampilkan <strong>${data.count} resep</strong> kategori <strong>${escapeHtml(fishLabel)}</strong> urut popularitas (Query 2 • ORDER BY DESC)`;
+            catalogStatus.innerHTML = `Menampilkan <strong>${data.count} menu ${escapeHtml(fishLabel)}</strong> paling disukai`;
           } else {
-            catalogStatus.innerHTML = `Menampilkan <strong>${data.count} resep ikan terpopuler</strong> dari Apache Jena Fuseki`;
+            catalogStatus.innerHTML = `Menampilkan <strong>${data.count} menu ikan terpopuler</strong> untuk inspirasi masak hari ini`;
           }
         }
       }
@@ -582,8 +581,8 @@
     document.body.style.overflow = 'hidden';
     if (modalTitle) modalTitle.textContent = judul || 'Memuat Resep...';
     if (modalThumbWrap) modalThumbWrap.style.display = 'none';
-    if (modalBadges) modalBadges.innerHTML = `<span class="modal-tag">Query 4 • ORDER BY ASC(?urutan)</span>`;
-    modalContent.innerHTML = `<div style="text-align:center; padding:3rem; font-family:var(--font-mono); font-size:0.86rem;">Mengambil bahan &amp; langkah memasak dari Fuseki...</div>`;
+    if (modalBadges) modalBadges.innerHTML = '';
+    modalContent.innerHTML = `<div style="text-align:center; padding:3rem; font-size:0.92rem;">Menyiapkan daftar bahan &amp; langkah memasak...</div>`;
 
     const params = new URLSearchParams({ action: 'detail' });
     if (resepUri) params.set('resep', resepUri);
@@ -611,17 +610,11 @@
       }
       if (modalBadges) {
         const b = [];
-        if (data.meta?.namaIkan) b.push(`<span class="modal-tag" style="background:var(--forest); color:var(--cream);">${escapeHtml(data.meta.namaIkan)}</span>`);
+        if (data.meta?.namaIkan) b.push(`<span class="modal-tag" style="background:var(--forest); color:var(--cream);">Ikan ${escapeHtml(data.meta.namaIkan)}</span>`);
         if (data.meta?.suka !== null && data.meta?.suka !== undefined) b.push(`<span class="modal-tag">♥ ${Number(data.meta.suka).toLocaleString('id-ID')} Suka</span>`);
-        if (data.meta?.idResep) b.push(`<span class="modal-tag">idResep: ${escapeHtml(data.meta.idResep)}</span>`);
-        if (data.resep_curie) b.push(`<span class="modal-tag">${escapeHtml(data.resep_curie)}</span>`);
-        if (data.meta?.urlPath) {
-          const safeHref = data.meta.urlPath.startsWith('/') ? `https://cookpad.com${data.meta.urlPath}` : '';
-          b.push(safeHref
-            ? `<a class="modal-tag" href="${escapeHtml(safeHref)}" target="_blank" rel="noopener" style="text-decoration:none; background:var(--orange); color:#fff;">Sumber Cookpad ↗</a>`
-            : `<span class="modal-tag">${escapeHtml(data.meta.urlPath)}</span>`);
+        if (data.meta?.urlPath && data.meta.urlPath.startsWith('/')) {
+          b.push(`<a class="modal-tag" href="${escapeHtml(`https://cookpad.com${data.meta.urlPath}`)}" target="_blank" rel="noopener" style="text-decoration:none; background:var(--orange); color:#fff;">Lihat di Cookpad ↗</a>`);
         }
-        b.push(`<span class="modal-tag">${data.elapsed_ms} ms</span>`);
         modalBadges.innerHTML = b.join('');
       }
 
@@ -658,18 +651,14 @@
       modalContent.innerHTML = `
         <div class="modal-cols">
           <div>
-            <h3 class="modal-col-head">Bahan-bahan <span>${data.bahan.length} item</span></h3>
+            <h3 class="modal-col-head">Bahan-bahan <span>${data.bahan.length} bahan</span></h3>
             ${bahanHtml}
           </div>
           <div>
-            <h3 class="modal-col-head">Langkah Memasak <span>${data.langkah.length} tahap</span></h3>
+            <h3 class="modal-col-head">Cara Memasak <span>${data.langkah.length} langkah</span></h3>
             ${langkahHtml}
           </div>
-        </div>
-        <details class="sparql-drawer">
-          <summary><span>Lihat Query 4 SPARQL (ORDER BY ASC(?urutan))</span><span>${data.elapsed_ms} ms</span></summary>
-          <pre>${escapeHtml(data.query_bahan)}\n\n# ------------------------------------\n\n${escapeHtml(data.query_langkah)}</pre>
-        </details>`;
+        </div>`;
     } catch (err) {
       modalContent.innerHTML = `<div style="padding:1.25rem;">Error: ${escapeHtml(err.message)}</div>`;
     }
@@ -717,18 +706,18 @@
         receiptRow.innerHTML = data.items.map((item, idx) => `
           <article class="hanging-receipt reveal" style="--delay:${idx * 45}ms;">
             <div class="receipt-order">
-              <span>TRIPLE #${String(idx + 1).padStart(2, '0')}</span>
-              <span>OWL INVERSE</span>
+              <span>MENU #${String(idx + 1).padStart(2, '0')}</span>
+              <span>PILIHAN DAPUR</span>
             </div>
-            <div class="receipt-subject">${escapeHtml(item.subject_label)}</div>
-            <div class="receipt-predicate">${escapeHtml(item.subject_curie)} → ${escapeHtml(item.predicate)}</div>
+            <div class="receipt-subject">Ikan ${escapeHtml(item.subject_label)}</div>
+            <div class="receipt-predicate">Siap dimasak di rumah</div>
             <div class="receipt-stars">★★★★★</div>
             <p class="receipt-quote">“${escapeHtml(item.judul)}”</p>
             <div class="receipt-bottom">
-              <span>${escapeHtml(item.resep_curie)}</span>
+              <span>Resep Nusantara</span>
               <button type="button" class="receipt-link js-open-detail"
                 data-resep-uri="${escapeHtml(item.resep_uri)}"
-                data-judul="${escapeHtml(item.judul)}">Buka →</button>
+                data-judul="${escapeHtml(item.judul)}">Buka Resep →</button>
             </div>
           </article>`).join('');
         observeReveals(receiptRow);
